@@ -11,69 +11,499 @@ from openpyxl.styles import PatternFill, Font
 # --- CONFIGURACIÓN DE PÁGINA ---
 st.set_page_config(page_title="Convertir TXT Perceptron a Excel", layout="wide")
  
-# --- ESTILO GLOBAL (FONDO OSCURO, TABLAS CLARAS) ---
+# --- ESTILO GLOBAL ---
 st.markdown("""
-    <style>
-    body {
-        background-color: #121212;
-        color: #FFFFFF;
-        font-family: 'Poppins', sans-serif;
-    }
- 
-    .stApp {
-        background-color: #121212;
-    }
- 
-    /* Encabezados */
-    h1, h2, h3, h4 {
-        color: #ffc107;
-    }
- 
-    /* Área de subida de archivos */
-    div[data-testid="stFileUploader"] {
-        border: 2px dashed #5a5a5a !important;
-        background-color: rgba(50,50,50,0.7);
-        border-radius: 15px;
-        padding: 20px;
-    }
- 
-    div[data-testid="stFileUploader"]:hover {
-        border-color: #ffc107 !important;
-        background-color: rgba(80,80,80,0.9);
-    }
- 
-    /* Tabla de correlación */
-    .dataframe {
-        background: #2b2b2b !important;
-        color: #ffffff !important;
-        border-radius: 10px;
-        font-size: 15px;
-    }
- 
-    .dataframe td, .dataframe th {
-        text-align: center !important;
-        padding: 8px !important;
-    }
- 
-    /* Botón de descarga */
-    div.stDownloadButton > button {
-        background-color: #ffc107;
-        color: #000;
-        font-weight: bold;
-        border-radius: 10px;
-        border: none;
-        padding: 10px 25px;
-    }
- 
-    div.stDownloadButton > button:hover {
-        background-color: #ffde59;
-        color: #000;
-    }
-    </style>
+<style>
+
+/* =========================================================
+   CONFIGURACIÓN GENERAL
+========================================================= */
+
+.stApp {
+    background-color: #f5f6f8;
+    color: #1f2937;
+}
+
+.main {
+    background-color: #f5f6f8;
+}
+
+body {
+    background-color: #f5f6f8;
+    color: #1f2937;
+    font-family: 'Poppins', sans-serif;
+}
+
+.block-container {
+    max-width: 1500px;
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+}
+
+
+/* =========================================================
+   ENCABEZADOS
+========================================================= */
+
+h1, h2, h3, h4 {
+    color: #1f2937 !important;
+    font-weight: 700 !important;
+}
+
+
+/* =========================================================
+   ENCABEZADO PRINCIPAL
+========================================================= */
+
+.app-header {
+    background: linear-gradient(
+        135deg,
+        #ffffff,
+        #eef0f3
+    );
+
+    border: 1px solid #d9dde3;
+    border-left: 5px solid #f2b705;
+
+    border-radius: 14px;
+
+    padding: 22px 28px;
+    margin-bottom: 28px;
+
+    box-shadow:
+        0 4px 15px rgba(0,0,0,0.08);
+}
+
+.app-title {
+    font-size: 30px;
+    font-weight: 700;
+    color: #1f2937;
+}
+
+.app-subtitle {
+    font-size: 15px;
+    color: #6b7280;
+    margin-top: 7px;
+}
+
+
+/* =========================================================
+   TÍTULOS DE SECCIÓN
+========================================================= */
+
+.section-title {
+    text-align: center;
+
+    font-size: 18px;
+    font-weight: 700;
+
+    color: #374151;
+
+    margin-top: 25px;
+    margin-bottom: 18px;
+}
+
+
+/* =========================================================
+   FILE UPLOADER
+========================================================= */
+
+div[data-testid="stFileUploader"] {
+    background-color: #ffffff !important;
+
+    border: 2px dashed #cfd4da !important;
+
+    border-radius: 14px !important;
+
+    padding: 18px !important;
+
+    transition: all 0.25s ease;
+
+    box-shadow:
+        0 2px 8px rgba(0,0,0,0.04);
+}
+
+div[data-testid="stFileUploader"]:hover {
+
+    border-color: #f2b705 !important;
+
+    background-color: #fffdf5 !important;
+
+    box-shadow:
+        0 4px 15px rgba(242,183,5,0.12);
+}
+
+div[data-testid="stFileUploader"] label {
+
+    color: #374151 !important;
+
+    font-weight: 600 !important;
+}
+
+
+/* =========================================================
+   MÉTRICAS
+========================================================= */
+
+div[data-testid="stMetric"] {
+
+    background-color: #ffffff !important;
+
+    border: 1px solid #dfe3e8 !important;
+
+    border-radius: 12px !important;
+
+    padding: 14px !important;
+
+    box-shadow:
+        0 3px 12px rgba(0,0,0,0.06);
+
+    transition: all 0.2s ease;
+}
+
+div[data-testid="stMetric"]:hover {
+
+    border-color: #f2b705 !important;
+
+    box-shadow:
+        0 5px 18px rgba(242,183,5,0.12);
+
+    transform: translateY(-1px);
+}
+
+div[data-testid="stMetricLabel"] {
+
+    font-size: 14px !important;
+
+    color: #6b7280 !important;
+
+    font-weight: 500 !important;
+}
+
+div[data-testid="stMetricValue"] {
+
+    font-size: 28px !important;
+
+    color: #111827 !important;
+
+    font-weight: 700 !important;
+}
+
+
+/* =========================================================
+   TABLAS - CORRELACIÓN
+========================================================= */
+
+/* Contenedor de la tabla */
+div[data-testid="stDataFrame"] {
+    background-color: #ffffff !important;
+    border: 1px solid #dfe3e8 !important;
+    border-radius: 12px !important;
+    overflow: hidden !important;
+}
+
+/* Toda la tabla */
+div[data-testid="stDataFrame"] div {
+    color: #1f2937 !important;
+}
+
+/* Encabezados */
+div[data-testid="stDataFrame"] th {
+    background-color: #e9ecef !important;
+    color: #1f2937 !important;
+    font-weight: 700 !important;
+}
+
+/* Celdas */
+div[data-testid="stDataFrame"] td {
+    background-color: #ffffff !important;
+    color: #1f2937 !important;
+}
+
+/* Texto dentro de las celdas */
+div[data-testid="stDataFrame"] span {
+    color: #1f2937 !important;
+}
+
+/* Texto generado por Glide Data Grid */
+div[data-testid="stDataFrame"] [role="gridcell"] {
+    color: #1f2937 !important;
+}
+
+/* Encabezados del grid */
+div[data-testid="stDataFrame"] [role="columnheader"] {
+    color: #1f2937 !important;
+    background-color: #e9ecef !important;
+}
+
+/* Hover */
+div[data-testid="stDataFrame"] [role="gridcell"]:hover {
+    background-color: #f3f4f6 !important;
+}
+
+/* Si usas st.table en alguna parte */
+.dataframe {
+    background-color: #ffffff !important;
+    color: #1f2937 !important;
+}
+
+.dataframe th {
+    background-color: #e9ecef !important;
+    color: #1f2937 !important;
+}
+
+.dataframe td {
+    background-color: #ffffff !important;
+    color: #1f2937 !important;
+}
+
+
+/* =========================================================
+   SELECTBOX
+========================================================= */
+
+div[data-baseweb="select"] > div {
+
+    background-color: #ffffff !important;
+
+    border: 1px solid #cfd4da !important;
+
+    border-radius: 10px !important;
+
+    color: #1f2937 !important;
+}
+
+div[data-baseweb="select"] > div:hover {
+
+    border-color: #f2b705 !important;
+}
+
+
+/* =========================================================
+   INPUTS
+========================================================= */
+
+input,
+textarea {
+
+    background-color: #ffffff !important;
+
+    color: #1f2937 !important;
+
+    border: 1px solid #cfd4da !important;
+
+    border-radius: 8px !important;
+}
+
+input:focus,
+textarea:focus {
+
+    border-color: #f2b705 !important;
+
+    box-shadow:
+        0 0 0 1px #f2b705 !important;
+}
+
+
+/* =========================================================
+   BOTONES
+========================================================= */
+
+.stButton > button {
+
+    background-color: #f2b705 !important;
+
+    color: #1f2937 !important;
+
+    border: none !important;
+
+    border-radius: 10px !important;
+
+    padding: 10px 24px !important;
+
+    font-weight: 700 !important;
+
+    transition: all 0.2s ease;
+}
+
+.stButton > button:hover {
+
+    background-color: #e0a900 !important;
+
+    color: #111827 !important;
+
+    transform: translateY(-1px);
+
+    box-shadow:
+        0 5px 15px rgba(242,183,5,0.20);
+}
+
+
+/* =========================================================
+   BOTÓN DESCARGA
+========================================================= */
+
+div.stDownloadButton > button {
+
+    background-color: #f2b705 !important;
+
+    color: #1f2937 !important;
+
+    font-weight: 700 !important;
+
+    border-radius: 10px !important;
+
+    border: none !important;
+
+    padding: 10px 25px !important;
+
+    transition: all 0.2s ease;
+}
+
+div.stDownloadButton > button:hover {
+
+    background-color: #e0a900 !important;
+
+    box-shadow:
+        0 5px 15px rgba(242,183,5,0.20);
+}
+
+
+/* =========================================================
+   EXPANDER
+========================================================= */
+
+div[data-testid="stExpander"] {
+
+    background-color: #ffffff !important;
+
+    border: 1px solid #dfe3e8 !important;
+
+    border-radius: 12px !important;
+
+    box-shadow:
+        0 3px 10px rgba(0,0,0,0.05);
+}
+
+
+/* =========================================================
+   GRAFICA
+========================================================= */
+
+div[data-testid="stPlotlyChart"] {
+
+    background-color: #ffffff !important;
+
+    border: 1px solid #dfe3e8 !important;
+
+    border-radius: 14px !important;
+
+    padding: 8px !important;
+
+    box-shadow:
+        0 4px 15px rgba(0,0,0,0.07);
+}
+
+
+/* =========================================================
+   ALERTAS / MENSAJES
+========================================================= */
+
+div[data-testid="stAlert"] {
+
+    border-radius: 10px !important;
+
+    border: 1px solid #dfe3e8 !important;
+}
+
+
+/* =========================================================
+   SEPARADORES
+========================================================= */
+
+hr {
+
+    border: none;
+
+    border-top: 1px solid #d9dde3;
+
+    margin: 28px 0;
+}
+
+
+/* =========================================================
+   SCROLLBAR
+========================================================= */
+
+::-webkit-scrollbar {
+
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+
+    background: #eef0f3;
+}
+
+::-webkit-scrollbar-thumb {
+
+    background: #c5cbd3;
+
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+
+    background: #f2b705;
+}
+
+
+/* =========================================================
+   TEXTO GENERAL DE STREAMLIT
+========================================================= */
+
+.stMarkdown,
+.stText,
+label {
+
+    color: #374151 !important;
+}
+
+
+/* =========================================================
+   RADIO / CHECKBOX
+========================================================= */
+
+div[data-testid="stCheckbox"] label,
+div[data-testid="stRadio"] label {
+
+    color: #374151 !important;
+}
+
+
+/* =========================================================
+   FILE NAME / ARCHIVOS CARGADOS
+========================================================= */
+
+div[data-testid="stFileUploaderFile"] {
+
+    background-color: #f8f9fa !important;
+
+    border: 1px solid #dfe3e8 !important;
+
+    border-radius: 8px !important;
+}
+
+</style>
 """, unsafe_allow_html=True)
- 
+
 # --- TÍTULO ---
-st.title("📄 Comparativo Frontal vs Final")
+st.markdown("""
+<div class="app-header">
+    <div class="app-title">📄 Comparativo Frontal vs Final</div>
+    <div class="app-subtitle">Comparación de mediciones PIERCE entre Frontal y Final</div>
+</div>
+""", unsafe_allow_html=True)
  
 # --- FUNCIÓN PARA PROCESAR TXT ---
 def procesar_txt_a_df(archivo):
@@ -308,15 +738,15 @@ if archivo_frontal and archivo_final:
                     return 'background-color: #47FF47; color: #000000; font-weight: 600;'
                 elif val >= 0.69:
                     return 'background-color: #FFFD00; color: #000000; font-weight: 600;'
-            return 'color: #FFFFFF;'
+            return 'color: #1f2937;'
  
         def colorear_offset(val):
             if isinstance(val, (int, float)):
                 if abs(val) > 1:
-                    return 'background-color: #FF0000; color: #FFFFFF; font-weight: 600;'
+                    return 'background-color: #FF0000; color: #1f2937; font-weight: 600;'
                 elif abs(val) > 0.5:
                     return 'background-color: #FFFD00; color: #000000; font-weight: 600;'
-            return 'color: #FFFFFF;'
+            return 'color: #1f2937;'
         
         df_correlacion_styled = (
             df_correlacion.style
@@ -324,15 +754,15 @@ if archivo_frontal and archivo_final:
             .apply(lambda col: col.map(colorear_offset) if col.name == "Calculated-Offset" else [""]*len(col), axis=0)
             .set_table_styles([
                 {'selector': 'th', 'props': [('background-color', '#2b2b2b'),
-                                            ('color', '#FFFFFF'),
+                                            ('color', '#1f2937'),
                                             ('font-weight', 'bold'),
                                             ('text-align', 'center'),
                                             ('padding', '8px')]},
-                {'selector': 'td', 'props': [('background-color', '#1e1e1e'),
-                                            ('color', '#FFFFFF'),
+                {'selector': 'td', 'props': [('background-color', '#1f2937'),
+                                            ('color', '#1f2937'),
                                             ('text-align', 'center'),
                                             ('padding', '8px')]},
-                {'selector': 'tbody tr:hover', 'props': [('background-color', '#333333')]},
+                {'selector': 'tbody tr:hover', 'props': [('background-color', '#e9ecef')]},
                 {'selector': 'table', 'props': [('border-radius', '10px'),
                                             ('overflow', 'hidden'),
                                             ('border', '1px solid #444')]}
